@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>Bening</title>
+<style>
+:root{color-scheme:dark;--c1:#6d5dfc;--c2:#00c2d1;--c3:#ff5fa2;--accent:#7cf0ff;--rgb:124,240,255;--on-accent:#06121a;--blur:18px;--alpha:.09;
+--bg:#090d1a;--fg:#f4f7ff;--muted:rgba(232,238,255,.68);--glass:rgba(255,255,255,var(--alpha));--line:rgba(255,255,255,.18);--shine:rgba(255,255,255,.35);--solid:#171d33;--field:rgba(0,0,0,.25);--bad:#ff8394;--warn:#ffd36b;--ok:#7ef0b2}
+:root[data-mode="light"]{color-scheme:light;--bg:#eef2fb;--fg:#141a2e;--muted:rgba(20,26,46,.66);--glass:rgba(255,255,255,calc(var(--alpha) + .36));--line:rgba(255,255,255,.75);--shine:#fff;--solid:#f8faff;--field:rgba(255,255,255,.7);--bad:#b4142e;--warn:#7a5200;--ok:#08683a}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;overflow-x:hidden}
+[hidden]{display:none!important}
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.sky i{position:absolute;width:90vmax;height:90vmax;border-radius:50%;opacity:.62;will-change:transform;animation:drift 22s ease-in-out infinite alternate}
+.sky i:nth-child(1){background:radial-gradient(circle,var(--c1),transparent 62%);top:-42vmax;left:-35vmax}
+.sky i:nth-child(2){background:radial-gradient(circle,var(--c2),transparent 62%);top:5vh;right:-52vmax;animation-delay:-8s;animation-duration:27s}
+.sky i:nth-child(3){background:radial-gradient(circle,var(--c3),transparent 62%);bottom:-48vmax;left:-20vmax;animation-delay:-15s;animation-duration:31s}
+@keyframes drift{to{transform:translate3d(9vmax,7vmax,0) scale(1.12)}}
+.wrap{max-width:640px;margin:0 auto;padding-block:18px 112px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.glass{position:relative;background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,0) 42%),var(--glass);border:1px solid var(--line);border-radius:24px;box-shadow:inset 0 1px 0 var(--shine),inset 0 -10px 24px -18px var(--shine),0 12px 32px -18px rgba(0,0,0,.6);}
+header.glass,nav.glass{-webkit-backdrop-filter:blur(var(--blur)) saturate(170%);backdrop-filter:blur(var(--blur)) saturate(170%)}
+header{padding:20px;margin-bottom:16px}
+.hello{font-size:14px;color:var(--muted)}
+h1{font-size:clamp(25px,7.4vw,34px);line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.name{background:none;border:0;font-weight:inherit;text-align:left;overflow-wrap:anywhere}
+.clock{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+h2{font-size:17px;margin:22px 4px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+h2 small,.muted{font-weight:400;font-size:13px;color:var(--muted)}
+.card{padding:14px 16px;margin-bottom:10px;border-radius:20px}
+#main{position:relative;overflow-x:clip;margin-inline:-16px}
+.page{padding-inline:16px}
+.page.ghost{position:absolute;top:0;left:0;width:100%;pointer-events:none}
+.page.ghost *,.page.moving>*{animation:none!important}
+.view>*{animation:slide .38s cubic-bezier(.22,.9,.26,1) backwards}
+.view.back>*{animation-name:slideBack}
+.view>:nth-child(2){animation-delay:.04s}.view>:nth-child(3){animation-delay:.08s}.view>:nth-child(4){animation-delay:.12s}.view>:nth-child(5){animation-delay:.16s}.view>:nth-child(n+6){animation-delay:.19s}
+@keyframes slide{from{opacity:0;transform:translate3d(30px,0,0)}}
+@keyframes slideBack{from{opacity:0;transform:translate3d(-30px,0,0)}}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.lessons{list-style:none;padding:4px 16px}
+.lessons li{display:flex;gap:8px;align-items:baseline;padding:13px 0;margin:0}.lessons li+li{border-top:1px solid var(--line)}
+.lessons .num{flex:0 0 106px;white-space:nowrap}.lessons .num::after{content:" :"}
+.lessons .pill{margin-left:8px;white-space:nowrap}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;border:1px solid currentColor;border-radius:99px;padding:1px 9px;white-space:nowrap}
+.pill.bad{color:var(--bad)}.pill.warn{color:var(--warn)}.pill.ok{color:var(--ok)}
+.btn,.step,.check{position:relative;overflow:hidden;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.04) 48%,rgba(255,255,255,.1)),var(--glass);box-shadow:inset 0 1px 0 var(--shine),inset 0 -6px 12px -8px var(--shine),0 6px 16px -10px rgba(0,0,0,.65);transition:transform .22s cubic-bezier(.3,1.7,.5,1)}
+.btn{min-height:44px;padding:9px 16px;border-radius:99px;font-weight:600}
+.btn:active,.step:active,.check:active,.tab:active{transform:scale(.92)}
+.btn.main,.done .check{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.02) 50%,rgba(255,255,255,.12)),rgba(var(--rgb),.34);border-color:rgba(var(--rgb),.85);color:var(--fg);box-shadow:inset 0 1px 0 var(--shine),inset 0 -8px 14px -8px rgba(var(--rgb),.9),0 8px 20px -10px rgba(var(--rgb),.95)}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.4);pointer-events:none;animation:ripple .55s ease-out forwards}
+@keyframes ripple{from{transform:scale(0);opacity:.9}to{transform:scale(1);opacity:0}}
+.step{flex:0 0 44px;height:44px;border-radius:50%;font-size:22px;line-height:1}
+.btn.small{min-height:36px;padding:5px 12px;font-size:13px}
+.btn.wide{width:100%;margin-top:12px}
+.btn:disabled{opacity:.45}
+.check{flex:0 0 36px;height:36px;border-radius:50%;border:2px solid rgba(var(--rgb),.85);font-weight:900;color:transparent}
+.done .title{text-decoration:line-through;opacity:.65}
+.task{display:flex;gap:12px;align-items:flex-start;transition:opacity .3s,transform .3s}
+.task.leaving{opacity:0;transform:translate3d(60px,0,0) scale(.94)}
+.task.leaving .check{background:rgba(var(--rgb),.6);color:var(--fg);transform:scale(1.2)}
+.empty{text-align:center;padding:26px 18px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px;scrollbar-width:none}.chips .btn{flex:0 0 auto}
+nav.glass{position:fixed;z-index:5;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:620px;margin:0 auto;display:flex;padding:6px;border-radius:28px}
+.tab{position:relative;z-index:1;flex:1;min-width:0;background:none;border:0;border-radius:22px;padding:7px 0;font-size:10.5px;color:var(--muted);transition:transform .22s cubic-bezier(.3,1.7,.5,1),color .25s}
+.tab b{display:block;font-size:19px;line-height:1.25;font-weight:400;transition:transform .35s cubic-bezier(.3,1.9,.5,1)}
+.tab.on{color:var(--fg);font-weight:700}.tab.on b{transform:translateY(-2px) scale(1.18)}
+#blob{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/6);border-radius:22px;border:1px solid rgba(var(--rgb),.8);background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.02) 55%,rgba(255,255,255,.12)),rgba(var(--rgb),.28);box-shadow:inset 0 1px 0 var(--shine),0 6px 18px -8px rgba(var(--rgb),.9);transition:transform .42s cubic-bezier(.3,1.35,.45,1)}
+label{display:block;font-size:13px;font-weight:600;margin-top:12px}
+input:not([type=checkbox]):not([type=range]):not([type=color]),select,textarea{display:block;width:100%;min-height:46px;margin-top:5px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--field)}
+option{background:var(--solid)}
+input[type=range]{width:100%;accent-color:var(--accent);height:34px}
+input[type=color]{width:100%;height:46px;border:0;background:none;margin-top:4px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+.inline{display:flex;gap:10px;align-items:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}.two>*{min-width:0}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.swatch{border:1px solid var(--line);border-radius:16px;padding:8px;background:var(--field);font-size:12px}.swatch i{display:block;height:30px;border-radius:10px;margin-bottom:4px}
+.swatch.on{outline:2px solid var(--accent)}
+#sheet{position:fixed;inset:0;z-index:10;background:rgba(3,6,16,.6);display:flex;align-items:flex-end;justify-content:center}
+.panel{width:100%;max-width:560px;max-height:90vh;overflow:auto;overscroll-behavior:contain;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,0) 40%),color-mix(in srgb,var(--solid) 88%,transparent);-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));border:1px solid var(--line);border-radius:28px 28px 0 0;box-shadow:inset 0 1px 0 var(--shine);padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));animation:up .36s cubic-bezier(.22,1.15,.36,1)}
+#sheet{animation:fade .25s}#sheet.closing{pointer-events:none;opacity:0;transition:opacity .2s}#sheet.closing .panel{transform:translate3d(0,60px,0);transition:transform .2s ease-in}
+@keyframes up{from{transform:translate3d(0,100%,0)}}
+@keyframes fade{from{opacity:0}}
+#toast{animation:up2 .35s cubic-bezier(.3,1.5,.5,1)}
+@keyframes up2{from{opacity:0;transform:translate3d(0,24px,0) scale(.92)}}
+.slot.new{animation:up2 .3s cubic-bezier(.3,1.4,.5,1)}
+.counter{display:flex;align-items:center;justify-content:space-between;gap:10px}.counter output{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.num{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+button.note{display:block;width:100%;text-align:left}.note p{white-space:pre-wrap;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;font-size:13.5px;color:var(--muted)}
+#toast{position:fixed;z-index:12;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto;background:var(--solid);border:1px solid var(--accent);border-radius:16px;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--field);border-radius:14px;padding:12px;font:12px/1.6 ui-monospace,monospace;margin-top:12px}
+a{color:inherit;overflow-wrap:anywhere}
+ol{padding-left:20px;font-size:13.5px}ol li{margin:5px 0}
+footer{text-align:center;font-size:12.5px;color:var(--muted);margin-top:26px}footer b{color:var(--fg)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:-2px}
+.lite nav.glass,.lite #toast{background:var(--solid)}.lite .sky i{animation:none}.lite .glass,.lite .panel,.lite #toast{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.lite .panel{background:var(--solid)}.lite *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="wrap">
+  <header class="glass">
+    <div class="hello" id="greet"></div>
+    <h1><button type="button" class="name" id="name" data-act="editName" title="Ubah nama"></button></h1>
+    <div class="clock"><span id="date"></span><span id="clock"></span></div>
+  </header>
+  <main id="main"></main>
+  <footer>Bening · dibuat oleh <b>Xalzz-Dev</b></footer>
+</div>
+<nav class="glass" id="nav" aria-label="Menu"></nav>
+<div id="sheet" hidden></div>
+<div id="toast" role="status" hidden></div>
+<script>
+/* Bening — jadwal & tugas sekolah · credit: Xalzz-Dev */
+const SOURCE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML; /* diambil sebelum halaman diubah, dipakai auto deployer */
+(function () {
+'use strict';
+const KEY = 'bening.v1', TKEY = 'bening.vercel';
+const DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const PRESETS = [
+  ['Aurora', '#6d5dfc', '#00c2d1', '#ff5fa2', '#7cf0ff'], ['Senja', '#ff7a45', '#d6336c', '#7048e8', '#ffd166'], ['Daun', '#0ca678', '#74b816', '#1c7ed6', '#a9f5a0'],
+  ['Laut', '#1864ab', '#15aabf', '#364fc7', '#8ce9ff'], ['Permen', '#f783ac', '#9775fa', '#4dabf7', '#ffc2e2'], ['Malam', '#343a60', '#1b4965', '#5f3dc4', '#c3b8ff']];
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad = n => String(n).padStart(2, '0');
+const isoDate = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return isoDate(d); };
+
+function sample() {
+  const day = (...names) => names.map(subject => ({ id: uid(), subject }));
+  return { 0: [], 1: day('Upacara', 'Matematika', 'Bahasa Indonesia'), 2: day('Bahasa Inggris', 'IPA', 'IPS'), 3: day('PJOK', 'Sejarah', 'Matematika'),
+    4: day('Informatika', 'Matematika', 'PPKn'), 5: day('Pendidikan Agama', 'Seni Budaya'), 6: day('Pramuka', 'Prakarya') };
+}
+const fresh = () => ({ v: 1, name: 'Nama Kamu', sample: true, notes: [{ id: uid(), title: 'Contoh catatan', body: 'Ketuk untuk mengubah. Cocok untuk rangkuman, pesan guru, atau daftar belanja alat tulis.', pin: false, at: Date.now() }], theme: { mode: 'dark', c1: '#6d5dfc', c2: '#00c2d1', c3: '#ff5fa2', accent: '#7cf0ff', blur: 18, alpha: 9, lite: false },
+  schedule: sample(), tasks: [{ id: uid(), title: 'Latihan soal halaman 42', subject: 'Matematika', date: addDays(1), time: '07:00', note: 'Nomor 1–10', done: false },
+    { id: uid(), title: 'Rangkuman bab 3', subject: 'Sejarah', date: addDays(4), time: '', note: '', done: false }] });
+
+/* ---------- data ---------- */
+const str = (v, n) => String(v == null ? '' : v).slice(0, n);
+const isTime = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+const isHex = v => /^#[0-9a-f]{6}$/i.test(v);
+/* bersihkan data dari simpanan atau file cadangan */
+function clean(d) {
+  if (!d || d.v !== 1 || !d.schedule || !Array.isArray(d.tasks)) return null;
+  const o = fresh(), t = d.theme || {};
+  o.name = str(d.name, 40) || 'Nama Kamu'; o.sample = !!d.sample;
+  ['c1', 'c2', 'c3', 'accent'].forEach(k => { if (isHex(t[k])) o.theme[k] = t[k]; });
+  o.theme.mode = t.mode === 'light' ? 'light' : 'dark'; o.theme.lite = !!t.lite;
+  if (isFinite(t.blur)) o.theme.blur = Math.max(0, Math.min(32, +t.blur));
+  if (isFinite(t.alpha)) o.theme.alpha = Math.max(3, Math.min(30, +t.alpha));
+  /* versi lama menyimpan jam: dipakai sekali untuk menjaga urutan, lalu dibuang */
+  for (let i = 0; i < 7; i++) {
+    const list = (Array.isArray(d.schedule[i]) ? d.schedule[i] : []).filter(x => x && x.subject);
+    if (list.every(x => isTime(x.start))) list.sort((a, b) => a.start.localeCompare(b.start));
+    o.schedule[i] = list.slice(0, 20).map(x => ({ id: uid(), subject: str(x.subject, 60) }));
+  }
+  o.notes = (Array.isArray(d.notes) ? d.notes : []).filter(Boolean).map(x => ({ id: uid(), title: str(x.title, 80), body: str(x.body, 5000), pin: !!x.pin, at: +x.at || Date.now() }));
+  o.tasks = d.tasks.filter(x => x && /^\d{4}-\d\d-\d\d$/.test(x.date)).map(x => ({ id: uid(), title: str(x.title, 100), subject: str(x.subject, 60), date: x.date, time: isTime(x.time) ? x.time : '', note: str(x.note, 300), done: !!x.done, doneAt: +x.doneAt || 0 }));
+  return o;
+}
+let S, stored = true;
+try { S = clean(JSON.parse(localStorage.getItem(KEY))); } catch (e) { S = null; }
+S = S || fresh();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); stored = true; } catch (e) { if (stored) toast('Penyimpanan browser tidak tersedia. Perubahan bisa hilang.'); stored = false; } }
+
+/* ---------- tema ---------- */
+function theme() {
+  const t = S.theme, r = document.documentElement, st = r.style;
+  r.dataset.mode = t.mode; r.classList.toggle('lite', t.lite);
+  st.setProperty('--c1', t.c1); st.setProperty('--c2', t.c2); st.setProperty('--c3', t.c3); st.setProperty('--accent', t.accent);
+  const n = parseInt(t.accent.slice(1), 16), lum = ((n >> 16) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114);
+  st.setProperty('--on-accent', lum > 145 ? '#0a1020' : '#ffffff');
+  st.setProperty('--rgb', [n >> 16, (n >> 8) & 255, n & 255].join(','));
+  st.setProperty('--blur', t.blur + 'px'); st.setProperty('--alpha', t.alpha / 100);
+  const m = $('meta[name="theme-color"]'); if (m) m.content = t.mode === 'light' ? '#eef2fb' : '#090d1a';
+}
+
+/* ---------- header ---------- */
+const greeting = h => h >= 4 && h < 11 ? 'Selamat pagi ☀️' : h >= 11 && h < 15 ? 'Selamat siang 🌤️' : h >= 15 && h < 18 ? 'Selamat sore 🌇' : 'Selamat malam 🌙';
+function header() {
+  const d = new Date();
+  $('#greet').textContent = greeting(d.getHours()) + ',';
+  $('#name').textContent = S.name;
+  $('#date').textContent = d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  $('#clock').textContent = pad(d.getHours()) + '.' + pad(d.getMinutes());
+}
+
+/* ---------- tugas ---------- */
+const dueAt = t => new Date(t.date + 'T' + (t.time || '23:59') + ':00');
+function dueInfo(t) {
+  const now = new Date(), due = dueAt(t);
+  const days = Math.round((new Date(t.date + 'T00:00:00') - new Date(isoDate(now) + 'T00:00:00')) / 864e5);
+  const when = due.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' }) + (t.time ? ' ' + t.time.replace(':', '.') : '');
+  if (due < now) return { cls: 'bad', label: 'Terlambat', when };
+  if (days === 0) return { cls: 'bad', label: 'Hari ini', when };
+  if (days === 1) return { cls: 'warn', label: 'Besok', when };
+  return { cls: days <= 3 ? 'warn' : 'ok', label: days + ' hari lagi', when };
+}
+const openTasks = () => S.tasks.filter(t => !t.done).sort((a, b) => dueAt(a) - dueAt(b));
+function taskCard(t) {
+  const i = dueInfo(t);
+  return `<article class="glass card task ${t.done ? 'done' : ''}" data-id="${t.id}"><button type="button" class="check" data-act="toggle" data-arg="${t.id}" aria-label="${t.done ? 'Batalkan selesai' : 'Tandai selesai'}">✓</button>
+  <div class="grow"><b class="title">${esc(t.title)}</b><div class="muted">${esc(t.subject || 'Umum')} · ${i.when}</div>${t.note ? `<div class="muted">${esc(t.note)}</div>` : ''}
+  <div class="row" style="margin-top:8px">${t.done ? '<span class="pill ok">Selesai</span>' : `<span class="pill ${i.cls}">${i.label}</span><button type="button" class="btn small main" data-act="toggle" data-arg="${t.id}">Done</button>`}<button type="button" class="btn small" data-act="editTask" data-arg="${t.id}">Ubah</button><button type="button" class="btn small" data-act="delTask" data-arg="${t.id}">Hapus</button></div></div></article>`;
+}
+
+/* ---------- tampilan ---------- */
+const TABS = [['today', '◉', 'Hari Ini'], ['tasks', '✓', 'Tugas'], ['plan', '▦', 'Jadwal'], ['notes', '✎', 'Catatan'], ['deploy', '▲', 'Deploy'], ['settings', '⚙', 'Setelan']];
+let query = '';
+function noteList() {
+  const q = query.toLowerCase();
+  const list = S.notes.filter(n => !q || (n.title + ' ' + n.body).toLowerCase().includes(q)).sort((a, b) => b.pin - a.pin || b.at - a.at);
+  return list.map(n => `<button type="button" class="glass card note" data-act="editNote" data-arg="${n.id}"><b>${n.pin ? '📌 ' : ''}${esc(n.title || 'Tanpa judul')}</b><p>${esc(n.body)}</p><span class="muted">${new Date(n.at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</span></button>`).join('') || `<div class="glass card empty"><b>${q ? 'Tidak ada yang cocok' : 'Belum ada catatan'}</b></div>`;
+}
+let tab = 'today', planDay = new Date().getDay(), taskView = 'open', shownDay = isoDate(new Date());
+const lessonList = (list, open) => `<ol class="glass card lessons">${list.map((l, i) => {
+  const n = open ? open.filter(t => t.subject && t.subject.toLowerCase() === l.subject.toLowerCase()).length : 0;
+  return `<li><span class="num">Pelajaran ${i + 1}</span><span class="grow"><b>${esc(l.subject)}</b>${n ? `<span class="pill warn">${n} tugas</span>` : ''}</span></li>`;
+}).join('')}</ol>`;
+const sampleNote = () => S.sample ? '<div class="glass card"><b>Ini data contoh.</b><div class="muted">Ganti dengan jadwal, tugas, dan catatanmu sendiri, atau kosongkan sekaligus.</div><button type="button" class="btn small" data-act="clearSample" style="margin-top:8px">Kosongkan contoh</button></div>' : '';
+
+const views = {
+  today() {
+    const d = new Date(), list = S.schedule[d.getDay()], open = openTasks();
+    const lessons = list.length ? lessonList(list, open) : '';
+    const near = open.slice(0, 3);
+    return `${sampleNote()}<h2>Pelajaran ${DAYS[d.getDay()]} <small>${list.length} pelajaran</small></h2>
+    ${lessons || '<div class="glass card empty"><b>Tidak ada pelajaran hari ini 🎉</b><div class="muted">Kalau seharusnya ada, tambahkan di menu Jadwal.</div></div>'}
+    <h2>Tugas Radar <small>${open.length} belum selesai</small></h2>
+    ${near.map(taskCard).join('') || '<div class="glass card empty"><b>Semua tugas beres ✨</b></div>'}
+    <div class="row"><button type="button" class="btn main grow" data-act="editTask" data-arg="">+ Tambah tugas</button>${open.length > 3 ? '<button type="button" class="btn" data-act="go" data-arg="tasks">Lihat semua</button>' : ''}</div>`;
+  },
+  tasks() {
+    const open = openTasks(), done = S.tasks.filter(t => t.done).sort((a, b) => b.doneAt - a.doneAt), list = taskView === 'open' ? open : done;
+    return `<h2>Tugas Radar <button type="button" class="btn small main" data-act="editTask" data-arg="">+ Tambah</button></h2>
+    <div class="chips"><button type="button" class="btn small ${taskView === 'open' ? 'main' : ''}" data-act="taskView" data-arg="open">Belum selesai (${open.length})</button><button type="button" class="btn small ${taskView === 'done' ? 'main' : ''}" data-act="taskView" data-arg="done">Selesai (${done.length})</button></div>
+    <div style="margin-top:10px">${list.map(taskCard).join('') || `<div class="glass card empty"><b>${taskView === 'open' ? 'Tidak ada tugas tertunda ✨' : 'Belum ada tugas selesai'}</b></div>`}</div>
+    ${taskView === 'done' && done.length ? '<button type="button" class="btn wide" data-act="clearDone">Hapus semua yang selesai</button>' : ''}`;
+  },
+  plan() {
+    const list = S.schedule[planDay];
+    return `<h2>Atur Jadwal <small>${list.length} pelajaran</small></h2>
+    <div class="chips">${[1, 2, 3, 4, 5, 6, 0].map(i => `<button type="button" class="btn small ${planDay === i ? 'main' : ''}" data-act="planDay" data-arg="${i}">${DAYS[i]}</button>`).join('')}</div>
+    <button type="button" class="btn main wide" data-act="editDay" style="margin:4px 0 12px">✎ Isi / ubah pelajaran hari ${DAYS[planDay]}</button>
+    ${list.length ? lessonList(list) : `<div class="glass card empty"><b>Hari ${DAYS[planDay]} masih kosong</b></div>`}`;
+  },
+  notes() {
+    return `<h2>Catatan <button type="button" class="btn small main" data-act="editNote" data-arg="">+ Catatan</button></h2>
+    <input id="search" type="search" placeholder="Cari catatan…" value="${esc(query)}" data-input="search" aria-label="Cari catatan">
+    <div id="noteList" style="margin-top:12px">${noteList()}</div>`;
+  },
+  deploy() {
+    let saved = {}; try { saved = JSON.parse(localStorage.getItem(TKEY)) || {}; } catch (e) { saved = {}; }
+    const inClaude = !!(window.claude && window.claude.use);
+    return `<h2>Auto Deployer Vercel</h2>
+    ${inClaude ? '<div class="glass card"><b>Deploy tidak bisa dari pratinjau ini.</b><div class="muted">Pratinjau di Claude memblokir koneksi ke Vercel. Buka file index.html milikmu di Chrome, lalu deploy dari sana.</div></div>' : ''}
+    <div class="glass card"><label>Token Vercel<input id="dToken" type="password" autocomplete="off" value="${esc(saved.token || '')}" placeholder="Tempel token di sini"></label>
+    <label>Nama proyek<input id="dName" maxlength="60" autocapitalize="none" value="${esc(saved.name || 'bening-ku')}"></label>
+    <label>Yang di-deploy<select id="dSource" data-change="source"><option value="self">Aplikasi Bening ini</option><option value="files">File web saya sendiri</option></select></label>
+    <label id="dFilesBox" hidden>Pilih file (wajib ada satu .html)<input id="dFiles" type="file" multiple></label>
+    <label class="inline"><input id="dKeep" type="checkbox" ${saved.token ? 'checked' : ''}> Ingat token di perangkat ini</label>
+    <button type="button" class="btn main wide" id="dGo" data-act="deploy" ${inClaude ? 'disabled' : ''}>▲ Deploy sekarang</button>
+    ${inClaude ? '' : '<button type="button" class="btn wide" data-act="downloadApp">Unduh index.html</button>'}
+    <button type="button" class="btn wide" data-act="forget">Hapus token tersimpan</button><pre id="dLog" hidden></pre></div>
+    <div class="glass card"><b>Cara mendapat token</b><ol><li>Masuk ke akun Vercel di browser.</li><li>Buka Account Settings, lalu Tokens.</li><li>Buat token baru dengan masa berlaku pendek, salin, tempel di atas.</li></ol><div class="muted">Token memberi akses ke akun Vercel kamu. Jangan bagikan, dan jangan simpan di HP orang lain. Jadwal, tugas, dan catatanmu tidak ikut di-deploy.</div></div>`;
+  },
+  settings() {
+    const t = S.theme;
+    return `<h2>Setelan</h2><div class="glass card"><label>Nama siswa<input id="setName" maxlength="40" value="${esc(S.name)}" data-input="name"></label></div>
+    <div class="glass card"><b>Kombinasi warna</b><div class="swatches">${PRESETS.map((p, i) => `<button type="button" class="swatch ${t.c1 === p[1] && t.accent === p[4] ? 'on' : ''}" data-act="preset" data-arg="${i}"><i style="background:linear-gradient(120deg,${p[1]},${p[2]},${p[3]})"></i>${p[0]}</button>`).join('')}</div>
+    <label>Racik warna sendiri</label><div class="four">${[['c1', 'Latar 1'], ['c2', 'Latar 2'], ['c3', 'Latar 3'], ['accent', 'Tombol']].map(k => `<label class="muted">${k[1]}<input type="color" value="${t[k[0]]}" data-input="color" data-key="${k[0]}"></label>`).join('')}</div>
+    <label>Mode<select data-change="mode"><option value="dark" ${t.mode === 'dark' ? 'selected' : ''}>Gelap</option><option value="light" ${t.mode === 'light' ? 'selected' : ''}>Terang</option></select></label>
+    <label>Buram kaca<input type="range" min="0" max="32" value="${t.blur}" data-input="blur"></label>
+    <label>Ketebalan kaca<input type="range" min="3" max="30" value="${t.alpha}" data-input="alpha"></label>
+    <label class="inline"><input type="checkbox" data-change="lite" ${t.lite ? 'checked' : ''}> Mode ringan (matikan buram dan animasi)</label></div>
+    <div class="glass card"><b>Cadangan data</b><div class="muted">Pindahkan jadwal, tugas, dan catatan ke HP lain atau ke versi Vercel.</div><div class="row" style="margin-top:10px"><button type="button" class="btn small main" data-act="backup">Unduh cadangan</button><button type="button" class="btn small" data-act="copyBackup">Salin</button><button type="button" class="btn small" data-act="restoreAsk">Pulihkan</button><button type="button" class="btn small" data-act="resetAll">Reset</button></div></div>
+    <div class="glass card"><b>Tentang</b><div class="muted">Bening, jadwal, tugas, dan catatan sekolah. Dibuat oleh <b>Xalzz-Dev</b>.</div></div>`;
+  }
+};
+function render(animate, page) {
+  header();
+  const nav = $('#nav'), at = TABS.findIndex(t => t[0] === tab);
+  if (!nav.firstChild) nav.innerHTML = '<span id="blob"></span>' + TABS.map(t => `<button type="button" class="tab" data-act="go" data-arg="${t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join('');
+  nav.querySelectorAll('.tab').forEach((b, i) => b.classList.toggle('on', i === at));
+  $('#blob').style.transform = `translateX(${at * 100}%)`;
+  const main = $('#main'), old = main.firstElementChild;
+  const move = page && old && !S.theme.lite && old.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const oldTop = move ? old.getBoundingClientRect().top : 0;
+  main.innerHTML = `<div class="page ${move ? 'moving' : animate ? 'view ' + animate : ''}">${views[tab]()}</div>`;
+  if (page) window.scrollTo(0, 0);
+  const chips = main.querySelector('.chips'), on = chips && chips.querySelector('.main');
+  if (on) chips.scrollLeft = on.offsetLeft - chips.offsetLeft - (chips.clientWidth - on.offsetWidth) / 2;
+  if (move) slidePages(main, old, oldTop, animate === 'back' ? -1 : 1);
+}
+/* halaman lama keluar dan halaman baru masuk bersamaan; hanya transform dan opacity agar ringan */
+function slidePages(main, old, oldTop, dir) {
+  const next = main.firstElementChild, y = oldTop - next.getBoundingClientRect().top;
+  old.className = 'page ghost'; old.setAttribute('aria-hidden', 'true'); old.inert = true;
+  old.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+  main.appendChild(old);
+  const opt = { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'both' };
+  old.animate([{ transform: `translate3d(0,${y}px,0)`, opacity: 1 }, { transform: `translate3d(${-35 * dir}%,${y}px,0)`, opacity: 0 }], Object.assign({}, opt, { duration: 300 })).onfinish = () => old.remove();
+  const a = next.animate([{ transform: `translate3d(${100 * dir}%,0,0)`, opacity: .2 }, { transform: 'translate3d(0,0,0)', opacity: 1 }], opt);
+  a.onfinish = () => a.cancel();
+}
+
+/* ---------- panel & notifikasi ---------- */
+let pending = null, toastTimer = 0, undoFn = null, closeTimer = 0;
+function sheet(title, body, okLabel, onOk) {
+  dayEditor = noteEditor = null; pending = onOk; clearTimeout(closeTimer); $('#sheet').classList.remove('closing');
+  $('#sheet').innerHTML = `<form class="panel" novalidate><h2 style="margin-top:0">${title}<button type="button" class="btn small" data-act="close" aria-label="Tutup">✕</button></h2>${body}<button type="submit" class="btn main wide">${okLabel}</button></form>`;
+  $('#sheet').hidden = false;
+}
+function close() { const el = $('#sheet'), done = () => { el.hidden = true; el.innerHTML = ''; el.classList.remove('closing'); }; clearTimeout(closeTimer); if (S.theme.lite) done(); else { el.classList.add('closing'); closeTimer = setTimeout(done, 200); } pending = null; if (answer) { const f = answer; answer = null; f(false); } }
+function toast(msg, undo) {
+  const t = $('#toast'); undoFn = undo || null;
+  t.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button type="button" class="btn small" data-act="undo">Urungkan</button>' : ''}`;
+  t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 4500);
+}
+let answer = null, dayEditor = null, noteEditor = null;
+function ask(text) { return new Promise(res => { sheet('Konfirmasi deploy', '<p>' + esc(text) + '</p>', 'Ya, deploy', () => { answer = null; res(true); return 'keep'; }); answer = res; }); }
+const val = id => $('#' + id).value.trim();
+function subjects() { const s = new Set(); Object.values(S.schedule).forEach(l => l.forEach(x => s.add(x.subject))); return [...s]; }
+
+/* ---------- file ---------- */
+async function download(filename, text, type) {
+  if (window.claude && window.claude.use) {
+    try { const d = await window.claude.use('downloads'); if (!d) return toast('Unduhan tidak tersedia di tampilan ini.'); await d.save({ filename, data: text }); } catch (e) { toast('Unduhan dibatalkan.'); }
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+/* ---------- auto deployer ---------- */
+const log = m => { const p = $('#dLog'); if (p) { p.hidden = false; p.textContent += m + '\n'; } };
+const toBase64 = file => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(new Error('Gagal membaca ' + file.name)); r.readAsDataURL(file); });
+async function api(path, token, body) {
+  let r;
+  try { r = await fetch('https://api.vercel.com' + path, { method: body ? 'POST' : 'GET', headers: Object.assign({ Authorization: 'Bearer ' + token }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined }); }
+  catch (e) { throw new Error('Tidak bisa menghubungi Vercel. Cek internet. Jika tetap gagal, browser mungkin memblokirnya: gunakan skrip deploy.mjs di komputer.'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const why = r.status === 401 || r.status === 403 ? 'Token ditolak atau tidak punya izin.' : r.status === 429 ? 'Terlalu sering. Coba lagi beberapa saat.' : 'Vercel menolak permintaan (' + r.status + ').';
+    throw new Error(why + (j.error && j.error.message ? ' ' + j.error.message : ''));
+  }
+  return j;
+}
+let deploying = false;
+async function deploy() {
+  if (deploying) return;
+  const token = val('dToken'), name = val('dName').toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/-{3,}/g, '--').replace(/^-+|-+$/g, '').slice(0, 60);
+  if (!token) return toast('Isi token Vercel dahulu.');
+  if (!name) return toast('Isi nama proyek.');
+  $('#dName').value = name;
+  const source = $('#dSource').value, chosen = [...($('#dFiles').files || [])];
+  if (source === 'files') {
+    if (!chosen.some(f => /\.html?$/i.test(f.name))) return toast('Pilih minimal satu file .html.');
+    if (chosen.reduce((s, f) => s + f.size, 0) > 3e6) return toast('Total file maksimal 3 MB.');
+  }
+  try { if ($('#dKeep').checked) localStorage.setItem(TKEY, JSON.stringify({ token, name })); else localStorage.removeItem(TKEY); } catch (e) { /* abaikan */ }
+  deploying = true; const btn = $('#dGo'); btn.disabled = true; $('#dLog').textContent = '';
+  try {
+    log('1/3 Menyiapkan file…');
+    let files;
+    if (source === 'self') files = [{ file: 'index.html', data: SOURCE, encoding: 'utf-8' }];
+    else {
+      const pages = chosen.filter(f => /\.html?$/i.test(f.name)), hasIndex = pages.some(f => f.name.toLowerCase() === 'index.html');
+      if (!hasIndex && pages.length > 1) throw new Error('Ada beberapa file HTML. Salah satunya harus bernama index.html.');
+      files = await Promise.all(chosen.map(async f => ({ file: !hasIndex && f === pages[0] ? 'index.html' : f.name, data: await toBase64(f), encoding: 'base64' })));
+    }
+    if (!await ask('Deploy ' + files.length + ' file ke proyek "' + name + '" sebagai production? Jika proyek dengan nama itu sudah ada, isi situsnya diganti.')) { log('Dibatalkan.'); return; }
+    log('2/3 Mengirim ke Vercel…');
+    const d = await api('/v13/deployments?skipAutoDetectionConfirmation=1', token, { name, files, target: 'production', projectSettings: { framework: null } });
+    log('3/3 Membangun…');
+    let info = d;
+    for (let i = 0; i < 45 && !['READY', 'ERROR', 'CANCELED'].includes(info.readyState); i++) {
+      await new Promise(r => setTimeout(r, 2000)); info = await api('/v13/deployments/' + encodeURIComponent(d.id), token);
+    }
+    if (info.readyState === 'ERROR' || info.readyState === 'CANCELED') throw new Error('Build gagal. Buka dashboard Vercel untuk melihat log.');
+    const alias = (info.alias || []).slice().sort((a, b) => a.length - b.length)[0], url = 'https://' + (alias || info.url);
+    log(info.readyState === 'READY' ? '✅ Berhasil online:' : '⏳ Masih diproses. Alamatnya:');
+    const p = $('#dLog'); if (p) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = url; p.appendChild(a); }
+  } catch (e) { log('❌ ' + e.message); }
+  finally { deploying = false; if (btn.isConnected) btn.disabled = false; }
+}
+
+/* ---------- aksi ---------- */
+const acts = {
+  go(t) { if (t === tab) return window.scrollTo({ top: 0, behavior: 'smooth' }); const ids = TABS.map(x => x[0]), dir = ids.indexOf(t) < ids.indexOf(tab) ? 'back' : 'fwd'; tab = t; render(dir, true); },
+  close() { close(); render(); },
+  undo() { $('#toast').hidden = true; if (undoFn) { undoFn(); save(); render(); } },
+  editName() { sheet('Nama siswa', `<label>Nama<input id="fName" maxlength="40" value="${esc(S.name)}"></label>`, 'Simpan', () => { S.name = val('fName') || 'Nama Kamu'; return true; }); },
+  taskView(v) { if (v === taskView) return; taskView = v; render(v === 'open' ? 'back' : 'fwd'); },
+  planDay(d) { const dir = (+d + 6) % 7 < (planDay + 6) % 7 ? 'back' : 'fwd'; planDay = +d; render(dir); },
+  toggle(id) {
+    const t = S.tasks.find(x => x.id === id); if (!t) return;
+    const was = t.done, apply = () => { t.done = !was; t.doneAt = t.done ? Date.now() : 0; save(); render(); toast(was ? 'Dikembalikan ke belum selesai.' : 'Mantap, tugas selesai! 🎉', () => { t.done = was; }); };
+    const el = document.querySelector(`.task[data-id="${id}"]`);
+    if (el && !S.theme.lite) { el.classList.add('leaving'); setTimeout(apply, 320); } else apply();
+  },
+  editTask(id) {
+    const t = S.tasks.find(x => x.id === id) || { title: '', subject: '', date: addDays(1), time: '', note: '' };
+    sheet(id ? 'Ubah tugas' : 'Tugas baru', `<label>Tugas<input id="fTitle" maxlength="100" value="${esc(t.title)}" placeholder="Contoh: PR halaman 20"></label>
+    <label>Mata pelajaran<input id="fSubject" maxlength="60" list="subs" value="${esc(t.subject)}"><datalist id="subs">${subjects().map(s => `<option value="${esc(s)}">`).join('')}</datalist></label>
+    <div class="two"><label>Deadline<input id="fDate" type="date" value="${t.date}"></label><label>Jam (opsional)<input id="fTime" type="time" value="${t.time}"></label></div>
+    <label>Catatan<textarea id="fNote" maxlength="300" rows="2">${esc(t.note)}</textarea></label>`, 'Simpan tugas', () => {
+      if (!val('fTitle')) return toast('Isi nama tugasnya.');
+      if (!val('fDate')) return toast('Pilih tanggal deadline.');
+      const data = { title: val('fTitle'), subject: val('fSubject'), date: val('fDate'), time: val('fTime'), note: val('fNote') };
+      if (id) Object.assign(t, data); else S.tasks.push(Object.assign({ id: uid(), done: false, doneAt: 0 }, data));
+      return true;
+    });
+  },
+  delTask(id) { const i = S.tasks.findIndex(x => x.id === id); if (i < 0) return; const [t] = S.tasks.splice(i, 1); save(); render(); toast('Tugas dihapus.', () => S.tasks.push(t)); },
+  clearDone() { const old = S.tasks; S.tasks = old.filter(t => !t.done); save(); render(); toast('Tugas selesai dibersihkan.', () => { S.tasks = old; }); },
+  editDay() {
+    const day = planDay;
+    const blank = () => ({ id: uid(), subject: '' });
+    const draft = S.schedule[day].map(x => Object.assign({}, x));
+    if (!draft.length) draft.push(blank());
+    let count = draft.length;
+    const slot = (l, i, isNew) => `<label class="${isNew ? 'slot new' : 'slot'}">Pelajaran ${i + 1}<input maxlength="60" data-i="${i}" data-f="subject" value="${esc(l.subject)}" placeholder="Nama pelajaran"></label>`;
+    sheet('Pelajaran hari ' + DAYS[day], `<div class="counter"><button type="button" class="step" data-act="count" data-arg="-1" aria-label="Kurangi pelajaran">−</button><div style="text-align:center"><output id="count">${count}</output><div class="muted">jumlah pelajaran</div></div><button type="button" class="step" data-act="count" data-arg="1" aria-label="Tambah pelajaran">+</button></div>
+      <div id="slots">${draft.map((l, i) => slot(l, i)).join('')}</div><p class="muted" style="margin-top:10px">Kosongkan nama untuk menghapus pelajaran itu.</p>`, 'Simpan jadwal', () => {
+      S.schedule[day] = draft.slice(0, count).map(l => ({ id: l.id, subject: l.subject.trim() })).filter(l => l.subject); return true;
+    });
+    dayEditor = {
+      input(el) { draft[+el.dataset.i][el.dataset.f] = el.value; },
+      step(n) {
+        const next = Math.max(0, Math.min(15, count + n)); if (next === count) return;
+        const box = $('#slots');
+        if (next > count) { if (!draft[count]) draft.push(blank()); box.insertAdjacentHTML('beforeend', slot(draft[count], count, true)); }
+        else box.lastElementChild.remove();
+        count = next; $('#count').textContent = count;
+      }
+    };
+  },
+  count(n) { if (dayEditor) dayEditor.step(+n); },
+  editNote(id) {
+    let n = S.notes.find(x => x.id === id);
+    const cur = n || { title: '', body: '', pin: false };
+    sheet(id ? 'Ubah catatan' : 'Catatan baru', `<label>Judul<input id="nTitle" maxlength="80" value="${esc(cur.title)}"></label><label>Isi<textarea id="nBody" maxlength="5000" rows="9">${esc(cur.body)}</textarea></label>
+      <label class="inline"><input id="nPin" type="checkbox" ${cur.pin ? 'checked' : ''}> Sematkan di atas</label><p class="muted">Tersimpan otomatis saat kamu mengetik.</p>${id ? `<button type="button" class="btn wide" data-act="delNote" data-arg="${id}">Hapus catatan</button>` : ''}`, 'Selesai', () => true);
+    noteEditor = () => {
+      const data = { title: $('#nTitle').value, body: $('#nBody').value, pin: $('#nPin').checked };
+      if (!n) { if (!data.title && !data.body) return; n = Object.assign({ id: uid() }, data); S.notes.push(n); } else Object.assign(n, data);
+      n.at = Date.now(); save(); const box = $('#noteList'); if (box) box.innerHTML = noteList();
+    };
+  },
+  delNote(id) { const i = S.notes.findIndex(x => x.id === id); if (i < 0) return; const [n] = S.notes.splice(i, 1); close(); save(); render(); toast('Catatan dihapus.', () => S.notes.push(n)); },
+  clearSample() { sheet('Kosongkan data contoh', '<p>Semua jadwal, tugas, dan catatan yang ada sekarang akan dihapus, termasuk yang sudah kamu ubah.</p>', 'Kosongkan', () => { for (let i = 0; i < 7; i++) S.schedule[i] = []; S.tasks = []; S.notes = []; S.sample = false; return true; }); },
+  preset(i) { const p = PRESETS[+i]; Object.assign(S.theme, { c1: p[1], c2: p[2], c3: p[3], accent: p[4] }); theme(); save(); render(); },
+  backup() { download('bening-cadangan.json', JSON.stringify(S, null, 2), 'application/json'); },
+  copyBackup() {
+    const text = JSON.stringify(S), manual = () => sheet('Salin manual', `<textarea rows="8" readonly>${esc(text)}</textarea>`, 'Selesai', () => true);
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast('Cadangan disalin.'), manual); else manual();
+  },
+  restoreAsk() {
+    sheet('Pulihkan cadangan', '<label>Pilih file cadangan<input id="fFile" type="file" accept=".json,application/json,text/plain" data-change="restoreFile"></label><label>Atau tempel isinya<textarea id="fText" rows="5"></textarea></label><p class="muted">Data sekarang akan diganti.</p>', 'Pulihkan', () => {
+      let d = null; try { d = clean(JSON.parse(val('fText'))); } catch (e) { d = null; }
+      if (!d) return toast('Cadangan tidak valid.');
+      S = d; theme(); return true;
+    });
+  },
+  resetAll() { sheet('Reset aplikasi', '<p>Nama, warna, jadwal, tugas, dan catatan kembali ke awal.</p>', 'Ya, reset', () => { S = fresh(); theme(); return true; }); },
+  deploy,
+  downloadApp() { download('index.html', SOURCE, 'text/html'); },
+  forget() { try { localStorage.removeItem(TKEY); } catch (e) { /* abaikan */ } $('#dToken').value = ''; $('#dKeep').checked = false; toast('Token dihapus dari perangkat ini.'); }
+};
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.btn,.step,.check'); if (!b || b.disabled || S.theme.lite) return;
+  const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, w = document.createElement('span');
+  w.className = 'ripple'; w.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+  b.appendChild(w); setTimeout(() => w.remove(), 600);
+}, { passive: true });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (b) { if (!b.disabled) acts[b.dataset.act](b.dataset.arg); return; }
+  if (e.target.id === 'sheet') { close(); render(); }
+});
+document.addEventListener('submit', e => { e.preventDefault(); if (!pending) return; const r = pending(); if (r === 'keep') close(); else if (r === true) { close(); save(); render(); } });
+document.addEventListener('input', e => {
+  if (dayEditor && e.target.dataset.f) return dayEditor.input(e.target);
+  if (noteEditor && /^n(Title|Body|Pin)$/.test(e.target.id)) return noteEditor();
+  const k = e.target.dataset.input; if (!k) return;
+  if (k === 'search') { query = e.target.value; $('#noteList').innerHTML = noteList(); return; }
+  if (k === 'name') { S.name = e.target.value.trim() || 'Nama Kamu'; header(); }
+  else { if (k === 'color') S.theme[e.target.dataset.key] = e.target.value; else S.theme[k] = +e.target.value; theme(); }
+  save();
+});
+document.addEventListener('change', e => {
+  if (noteEditor && e.target.id === 'nPin') return noteEditor();
+  const k = e.target.dataset.change; if (!k) return;
+  if (k === 'source') $('#dFilesBox').hidden = e.target.value !== 'files';
+  if (k === 'mode') { S.theme.mode = e.target.value; theme(); save(); }
+  if (k === 'lite') { S.theme.lite = e.target.checked; theme(); save(); }
+  if (k === 'restoreFile' && e.target.files[0]) { const r = new FileReader(); r.onload = () => { const t = $('#fText'); if (t) t.value = r.result; }; r.readAsText(e.target.files[0]); }
+});
+/* segarkan jam dan pelajaran yang sedang berlangsung */
+function tick() {
+  header();
+  const d = new Date(), today = isoDate(d);
+  if (today !== shownDay) { shownDay = today; planDay = d.getDay(); }
+  if ((tab === 'today' || tab === 'tasks') && $('#sheet').hidden) render();
+}
+setInterval(tick, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+theme(); render('fwd');
+})();
+</script>
+</body>
+</html>
