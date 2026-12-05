@@ -44,10 +44,6 @@ Bening v1.4 is a modern student productivity website designed to help students m
 - JavaScript
 - Vercel Deployment Integration
 
-📸 Preview
-
-Add your website screenshots here.
-
 🌐 Deployment
 
 Bening v1.4 is designed to be deployed using Vercel.
